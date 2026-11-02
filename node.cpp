@@ -597,6 +597,8 @@ void node::generate(int reg, int decision) {
             }
             if (value == 19) {  // VOICE.AVAILABLE
                 output->emit_lr(N_MVI, "", 0x0080, reg);
+                output->emit_s(N_SARC, reg, 2); // YannAros Intellivision returns 0xfffa
+                output->emit_s(N_SARC, reg, 2);
                 output->emit_r(N_INCR, reg);
             }
             if (value == 20) {  // VOICE.PLAYING
