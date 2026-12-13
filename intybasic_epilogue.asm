@@ -55,6 +55,7 @@
 	;                        PLAY SIMPLE NO DRUMS.
 	; Revision: May/18/2019. Solved bug where drums failed in ECS side.
 	; Revision: Jul/24/2025. Solves potential BUSRQ miss when using PLAY.
+	; Revision: Dec/13/2026. Added _music_playing variable.
 	;
 
 	;
@@ -660,9 +661,12 @@ _play_music:	PROC
 	MVII #1,R1
 	MOVR R1,R3
 	MOVR R0,R2
+	CLRR R0
+	TSTR R2
 	BEQ @@1
-	MVI@ R2,R3
+	MVI@ R2,R3	; Read music speed.
 	INCR R2
+	INCR R0
 @@1:	DIS
 	MVO R2,_music_p
 	MVO R2,_music_start
@@ -672,6 +676,7 @@ _play_music:	PROC
 			; long sequence of non-interruptible MVO+SWAP.
 	MVO R3,_music_t
 	MVO R1,_music_tc
+	MVO R0,_music_playing
 	EIS
 	JR R5
 
@@ -724,7 +729,7 @@ _generate_music:	PROC
 	BEQ @@38
 	CMPI #$FC00,R1	; Gosub?
 	BEQ @@37
-	CMPI #$FE00,R1	; The end?
+	CMPI #$FE00,R1	; The end / Goto?
 	BEQ @@36       ; Keep quiet
 ;	CMPI #$FD00,R1	; Repeat?
 ;	BNE @@42
@@ -753,6 +758,8 @@ _generate_music:	PROC
 
 @@43:	MVII #1,R0
 	MVO R0,_music_tc
+	CLRR R0
+	MVO R0,_music_playing
 	B @@0
 	
 @@42: 	MVO R2,_music_tc    ; Restart note time
@@ -3409,7 +3416,7 @@ _scroll_d:  RMB 1       ; Scroll direction
     ENDI
     IF intybasic_music
 _music_start:	RMB 2	; Start of music
-
+_music_playing:	RMB 1	; Indicates music playing.
 _music_mode: RMB 1      ; Music mode (0= Not using PSG, 2= Simple, 4= Full, add 1 if using noise channel for drums)
 _music_frame: RMB 1     ; Music frame (for 50 hz fixed)
 _music_tc:  RMB 1       ; Time counter

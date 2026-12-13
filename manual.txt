@@ -27,6 +27,7 @@ v1.5.2 Dec/13/2026  o EXIT statement now can exit through several loops.
                       For example, EXIT FOR while inside a WHILE or SELECT CASE.                      
                     o Gives a warning when BITMAP statements are uneven.
                     o Updated bank switching code.
+                    o Solved bug where MUSIC.PLAYING would be zero too early.
                     o Solved bug where VOICE.AVAILABLE wouldn't work with certain
                       Intellivision consoles.
                     o Solved bug in operator > with unsigned values.
