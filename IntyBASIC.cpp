@@ -34,7 +34,7 @@ using namespace std;
 #include "code.h"       // Class code
 #include "node.h"       // Class node
 
-const string VERSION = "v1.5.2 Nov/28/2025";      // Compiler version
+const string VERSION = "v1.5.2 Dec/13/2026";      // Compiler version
 
 const string LABEL_PREFIX = "Q";    // Prefix for BASIC labels
 const string TEMP_PREFIX = "T";     // Prefix for temporal labels
@@ -2129,54 +2129,56 @@ private:
                         }
                     }
                 } else if (name == "EXIT") {
-                    get_lex();
+                    int loop_type = -1;
                     
-                    // Avoid IF blocks
-                    loop_explorer = loops.begin();
-                    while (loop_explorer != loops.end()) {
-                        if (loop_explorer->type != loop::NESTED_IF)
-                            break;
-                        ++loop_explorer;
-                    }
-                    if (loops.size() == 0 || loop_explorer == loops.end()) {
-                        emit_error("nowhere to EXIT");
+                    get_lex();
+                    if (lex != C_NAME) {
+                        emit_error("missing type of EXIT (WHILE/FOR/DO/SELECT)");
+                    } else if (name == "FOR") {
+                        get_lex();
+                        loop_type = loop::NESTED_FOR;
+                    } else if (name == "WHILE") {
+                        get_lex();
+                        loop_type = loop::NESTED_WHILE;
+                    } else if (name == "DO") {
+                        get_lex();
+                        loop_type = loop::NESTED_DO;
+                    } else if (name == "SELECT") {
+                        get_lex();
+                        loop_type = loop::NESTED_SELECT;
                     } else {
-                        if (lex != C_NAME) {
-                            emit_error("missing type of EXIT, WHILE/FOR/DO");
-                        } else if (name == "FOR") {
-                            get_lex();
-                            if (loops.size() == 0 || loop_explorer->type != loop::NESTED_FOR) {
-                                emit_error("EXIT FOR without FOR");
-                            } else {
-                                if (loop_explorer->label_exit == 0)
-                                    loop_explorer->label_exit = next_local++;
-                                output->emit_a(N_B, TEMP_PREFIX, loop_explorer->label_exit);
+                        emit_error("only supported EXIT WHILE/FOR/DO/SELECT");
+                        get_lex();
+                    }
+                    if (loop_type != -1) {
+                        loop_explorer = loops.begin();
+                        while (loop_explorer != loops.end()) {
+                            if (loop_type == loop::NESTED_DO) {
+                                if (loop_explorer->type == loop::NESTED_DO_LOOP)
+                                    break;
                             }
-                        } else if (name == "WHILE") {
-                            get_lex();
-                            if (loops.size() == 0 || loop_explorer->type != loop::NESTED_WHILE) {
-                                emit_error("EXIT WHILE without WHILE");
-                            } else {
-                                output->emit_a(N_B, TEMP_PREFIX, loop_explorer->label_exit);
-                            }
-                        } else if (name == "DO") {
-                            get_lex();
-                            if (loops.size() == 0 || (loop_explorer->type != loop::NESTED_DO && loop_explorer->type != loop::NESTED_DO_LOOP)) {
-                                emit_error("EXIT DO without DO");
-                            } else {
-                                loop_explorer->var = "1";
-                                output->emit_a(N_B, TEMP_PREFIX, loop_explorer->label_exit);
-                            }
-                        } else if (name == "SELECT") {
-                            get_lex();
-                            if (loops.size() == 0 || loop_explorer->type != loop::NESTED_SELECT) {
-                                emit_error("EXIT SELECT without SELECT");
-                            } else {
-                                output->emit_a(N_B, TEMP_PREFIX, loop_explorer->label_exit);
+                            if (loop_explorer->type == loop_type)
+                                break;
+                            ++loop_explorer;
+                        }
+                        if (loop_explorer == loops.end()) {
+                            if (loop_type == loop::NESTED_FOR) {
+                                emit_error("couldn't find FOR for EXIT FOR");
+                            } else if (loop_type == loop::NESTED_WHILE) {
+                                emit_error("couldn't find WHILE for EXIT WHILE");
+                            } else if (loop_type == loop::NESTED_DO) {
+                                emit_error("couldn't find DO for EXIT DO");
+                            } else if (loop_type == loop::NESTED_SELECT) {
+                                emit_error("couldn't find SELECT for EXIT SELECT");
                             }
                         } else {
-                            emit_error("only supported EXIT WHILE/FOR/DO/SELECT");
-                            get_lex();
+                            if (loop_type == loop::NESTED_FOR) {
+                                if (loop_explorer->label_exit == 0)
+                                    loop_explorer->label_exit = next_local++;
+                            } else if (loop_type == loop::NESTED_DO) {
+                                loop_explorer->var = "1";
+                            }
+                            output->emit_a(N_B, TEMP_PREFIX, loop_explorer->label_exit);
                         }
                     }
                 } else if (name == "POKE") {  // POKE

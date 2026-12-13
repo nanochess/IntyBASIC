@@ -23,12 +23,29 @@ All trademarks are property of their respective owners.
 
 >>>>>>>>>>>>>>  Changes in this version
 
+v1.5.2 Dec/13/2026  o EXIT statement now can exit through several loops.
+                      For example, EXIT FOR while inside a WHILE or SELECT CASE.                      
+                    o Gives a warning when BITMAP statements are uneven.
+                    o Updated bank switching code.
+                    o Solved bug where VOICE.AVAILABLE wouldn't work with certain
+                      Intellivision consoles.
+                    o Solved bug in operator > with unsigned values.
+                    o Solved bug where background color wasn't used for printing
+                      numbers.
+                    o Solved bug when using the PLAY statement, it could create
+                      a small glitch in the video.
+                    o Solved bug when creating temporary file it didn't show the
+                      right path in case of error.
+                    o Windows now creates local temporary files (another function
+                      used created temporary files in the root C: drive)
+
 v1.5.1 May/10/2025  o INCLUDE now can be used without limit (before limited to 50 files)
                     o INCLUDE now can be nested.
                     o Added 50K static map (MAP 8)
                     o Syntax now admits NOT NOT 5 and NOT -5
                     o Correction of > operator with unsigned values.
-                    o Internal constant optimization now gives same values as Intellivision code.
+                    o Internal constant optimization now gives same values as
+                      Intellivision code.
                     o Solved bug in DEF FN precedence inside expressions.
 
 v1.5.0 Apr/27/2025  o Added OPTION MAP, SEGMENT, SEGMENT BANK, BANK and BANK SELECT

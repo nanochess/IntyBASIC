@@ -1,0 +1,36 @@
+	'
+	' IntyBASIC test of deep EXIT
+	'
+	' by Oscar Toledo G.
+	' https://nanochess.org/
+	'
+	' Creation date: Dec/13/2026.
+	'
+	
+	PRINT AT 201,"Hello"
+
+	FOR A = 1 TO 6
+		B = 1
+		WHILE B < 6
+			PRINT AT A * 20 + B, "*"
+			IF A = 4 AND B = 3 THEN EXIT FOR
+			B = B + 1
+		WEND
+	NEXT A
+
+	FOR A = 1 TO 6
+		B = 1
+		WHILE B < 6
+			PRINT AT A * 20 + B + 10, "+"
+			SELECT CASE B
+				CASE 3
+					IF A = 4 THEN EXIT WHILE
+			END SELECT
+			B = B + 1
+		WEND
+	NEXT A
+
+
+	PRINT AT 207,"World!"
+	WHILE 1: WEND
+
