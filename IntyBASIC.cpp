@@ -34,7 +34,7 @@ using namespace std;
 #include "code.h"       // Class code
 #include "node.h"       // Class node
 
-const string VERSION = "v1.5.2 Dec/13/2026";      // Compiler version
+const string VERSION = "v1.5.2 Dec/15/2026";      // Compiler version
 
 const string LABEL_PREFIX = "Q";    // Prefix for BASIC labels
 const string TEMP_PREFIX = "T";     // Prefix for temporal labels
@@ -3842,7 +3842,6 @@ private:
                         asm_output << "ROM.SelectSegment " << first << "\n";
                     } else {
                         asm_output << "ROM.SelectBank " << first << "," << second << "\n";
-
                     }
                 } else if (name == "BANK") {
                     class node *tree;
@@ -3874,6 +3873,7 @@ private:
                             tree = NULL;
                         }
                         asm_output << "ROM.SwitchBank " << first << "," << second << "\n";
+                        output->trash_partial(0);   /* R0 is destroyed */
                     } else {
                         tree = eval_level0(&type);
                         if (tree->node_type() != C_NUM) {
